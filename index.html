@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A Message For You</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="scene" aria-label="A romantic message in a bottle">
+      <div class="stars" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <audio id="love-song" src="until-i-found-you-violin.mp3" preload="auto" loop playsinline></audio>
+      <button class="music-toggle" type="button" aria-pressed="false">
+        <span aria-hidden="true">&#9835;</span>
+        <span class="music-label">Tap for music</span>
+      </button>
+
+      <section class="message-wrap">
+        <button class="bottle" type="button" aria-controls="love-letter" aria-expanded="false">
+          <span class="tap-hint">Open my heart</span>
+          <span class="cork"></span>
+          <span class="neck"></span>
+          <span class="glass">
+            <span class="shine"></span>
+            <span class="note">
+              <span class="note-line short"></span>
+              <span class="note-line"></span>
+              <span class="note-heart">&hearts;</span>
+            </span>
+            <span class="water"></span>
+          </span>
+          <span class="release-note" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <strong>&hearts;</strong>
+          </span>
+        </button>
+
+        <article class="letter">
+          <p class="eyebrow">A little message in a bottle</p>
+          <h1>For My Love</h1>
+          <p class="message">
+            Even distance will not be a problem when the two hearts speak.
+          </p>
+          <p class="signature">Always close, no matter how far.</p>
+        </article>
+      </section>
+
+      <section class="love-letter" id="love-letter" aria-hidden="true">
+        <div class="letter-paper">
+          <button class="close-letter" type="button" aria-label="Close letter">&times;</button>
+          <p class="letter-greeting">My love,</p>
+          <p>Even though we are far from each other, my heart always feels close to you. Distance may keep us apart physically, but it can never change what I feel for you.</p>
+          <p>Every day, I miss your presence, your smile, your voice, and the comfort of being with you. Sometimes it is hard, but I keep reminding myself that this distance is only temporary. What we have is stronger than the miles between us.</p>
+          <p>Hello, my love. Please always take care of yourself. Do not forget to eat three times a day and give your body the rest it needs. I may not be there beside you to remind you all the time, but I hope you always remember that someone loves you deeply and cares about you so much.</p>
+          <p>Always keep your faith strong. And always continue to pray, trust His plans, and be thankful for every blessing. In every challenge, let us always remember our Almighty God, because He is the one guiding us, protecting us, and giving us strength.</p>
+          <p>I want you to know that I am always here for you. I may not be beside you every day, but my love, support, and loyalty are always with you. I am proud of us for staying strong and choosing each other despite the distance.</p>
+          <p>Thank you for being patient, understanding, and loving me even when things are not easy. I promise to keep loving you, waiting for you, and doing my best for our future.</p>
+          <p>One day, we will no longer have to miss each other from afar. We will finally be together, and all this waiting will be worth it.</p>
+          <p class="letter-ending">I love you so much, always and forever.</p>
+          <p class="letter-signoff">From your always supportive Boyfriend: Daniel Gwapings &#128521;</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const bottle = document.querySelector(".bottle");
+      const loveLetter = document.querySelector(".love-letter");
+      const closeLetter = document.querySelector(".close-letter");
+      const loveSong = document.querySelector("#love-song");
+      const musicToggle = document.querySelector(".music-toggle");
+      const musicLabel = document.querySelector(".music-label");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let openTimer;
+      let hasTriedMusic = false;
+
+      function setMusicState(isPlaying) {
+        musicToggle.setAttribute("aria-pressed", String(isPlaying));
+        musicLabel.textContent = isPlaying ? "Pause violin" : "Tap for music";
+      }
+
+      async function playMusic() {
+        hasTriedMusic = true;
+        try {
+          await loveSong.play();
+          setMusicState(true);
+        } catch (error) {
+          setMusicState(false);
+        }
+      }
+
+      function playMusicOnFirstTap(event) {
+        if (!hasTriedMusic && !event.target.closest(".close-letter, .music-toggle")) {
+          playMusic();
+        }
+      }
+
+      function openLetter() {
+        clearTimeout(openTimer);
+        bottle.setAttribute("aria-expanded", "true");
+        bottle.classList.add("is-opening");
+        document.body.classList.add("letter-opening");
+        playMusic();
+
+        openTimer = setTimeout(() => {
+          loveLetter.setAttribute("aria-hidden", "false");
+          document.body.classList.remove("letter-opening");
+          document.body.classList.add("letter-open");
+          bottle.classList.remove("is-opening");
+        }, reducedMotion ? 0 : 960);
+      }
+
+      function hideLetter() {
+        clearTimeout(openTimer);
+        bottle.setAttribute("aria-expanded", "false");
+        bottle.classList.remove("is-opening");
+        loveLetter.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("letter-open", "letter-opening");
+      }
+
+      bottle.addEventListener("click", openLetter);
+      document.addEventListener("pointerdown", playMusicOnFirstTap, { once: true });
+      musicToggle.addEventListener("click", () => {
+        if (loveSong.paused) {
+          playMusic();
+        } else {
+          loveSong.pause();
+          setMusicState(false);
+        }
+      });
+      loveSong.addEventListener("ended", () => setMusicState(false));
+      closeLetter.addEventListener("click", hideLetter);
+      loveLetter.addEventListener("click", (event) => {
+        if (event.target === loveLetter) {
+          hideLetter();
+        }
+      });
+    </script>
+  </body>
+</html>
